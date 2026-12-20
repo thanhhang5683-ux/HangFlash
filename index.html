@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HangFlash</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.png" />
+  <meta name="apple-mobile-web-app-title" content="HangFlash" />
+  <meta name="theme-color" content="#4f606c" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-mode="dual" data-no-ipa="0">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img id="headerLogo" src="./icon-512.png" alt="Logo" onerror="this.style.display='none'" />
+        <div id="headerTitle" class="brand-title">HangFlash</div>
+      </div>
+      <div class="stats">
+        <span class="pill">♥ <span id="favCount">0</span></span>
+        <span class="pill">✦ <span id="xpCount">0</span> XP</span>
+      </div>
+    </header>
+
+    <!-- Trang học chính -->
+    <main id="viewLearn">
+      <div class="mode-bar">
+        <button class="mode-btn active" data-set-mode="dual">Song song</button>
+        <button class="mode-btn" data-set-mode="ko">Ưu tiên Hàn</button>
+        <button class="mode-btn" data-set-mode="en">Ưu tiên Anh</button>
+      </div>
+
+      <section class="hero">
+        <small id="heroTag">서울대 1A · Dual</small>
+        <h2 id="heroTitle">Bài 1 · Greeting & Intro</h2>
+        <p id="heroSub">Chạm ♥ để lưu từ, vào tab trái tim dưới cùng để sửa tất cả.</p>
+      </section>
+
+      <div id="cardList" class="list"></div>
+    </main>
+
+    <!-- Tab ♥: Yêu thích + Chỉnh sửa toàn bộ -->
+    <section id="viewHeart" class="hidden">
+      <div class="subtabs">
+        <button id="subFavBtn" class="active">♥ Yêu thích</button>
+        <button id="subEditBtn">✎ Chỉnh sửa</button>
+      </div>
+
+      <div id="favPanel" class="list"></div>
+
+      <div id="editPanel" class="hidden">
+        <div class="box">
+          <h3>1. Tên app & Logo / Icon</h3>
+          <div class="field">
+            <label for="inpAppName">Tên ứng dụng</label>
+            <input id="inpAppName" type="text" />
+          </div>
+          <div class="row">
+            <img id="previewIcon" src="./icon-512.png" alt="Preview" class="icon-preview" onerror="this.style.display='none'" />
+            <input id="inpIconFile" type="file" accept="image/*" />
+          </div>
+          <button class="btn primary" id="btnExportBrand">Tải manifest.json + icon-512.png (up GitHub)</button>
+        </div>
+
+        <div class="box">
+          <h3>2. Form & Khung thẻ</h3>
+          <div class="field">
+            <label>Bo góc khung: <span id="lblRadius">16</span>px</label>
+            <input id="rngRadius" type="range" min="4" max="30" />
+          </div>
+          <div class="field">
+            <label>Độ dày viền: <span id="lblBorder">1</span>px</label>
+            <input id="rngBorder" type="range" min="0" max="4" />
+          </div>
+          <div class="field">
+            <label>Đệm bên trong: <span id="lblPad">14</span>px</label>
+            <input id="rngPad" type="range" min="8" max="24" />
+          </div>
+          <div class="row">
+            <span>Hiện phiên âm</span>
+            <input id="chkIpa" type="checkbox" checked />
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>3. Thêm thẻ mới</h3>
+          <div class="field"><input id="newKo" type="text" placeholder="Tiếng Hàn (vd: 감사합니다)" /></div>
+          <div class="field"><input id="newEn" type="text" placeholder="Tiếng Anh (vd: Thank you)" /></div>
+          <div class="field"><input id="newVi" type="text" placeholder="Nghĩa Việt (vd: Cảm ơn)" /></div>
+          <div class="field"><input id="newIpa" type="text" placeholder="Phiên âm (vd: gamsahamnida)" /></div>
+          <button class="btn primary" id="btnAddCard">+ Thêm thẻ vào danh sách</button>
+        </div>
+
+        <div class="box">
+          <h3>4. Sao lưu / Khôi phục JSON</h3>
+          <button class="btn" id="btnExportJson">Xuất JSON (dữ liệu + khung + tên)</button>
+          <input id="inpImportJson" type="file" accept="application/json" style="margin-top:8px;" />
+          <button class="btn" id="btnReset">Khôi phục mặc định</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button id="navLearn" class="nav-btn active">📖 Học</button>
+    <button id="navHeart" class="nav-btn">♥ Yêu thích & Sửa</button>
+  </nav>
+
+  <script src="./script.js" defer></script>
+</body>
+</html>
