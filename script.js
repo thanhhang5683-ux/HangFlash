@@ -83,13 +83,17 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
-    return {
+    const merged = {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
       profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
       prefs: { ...DEFAULT_STATE.prefs, ...(parsed.prefs || {}) },
       stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
     };
+    if (!['parallel', 'ko', 'en'].includes(merged.prefs.priority)) {
+      merged.prefs.priority = 'parallel';
+    }
+    return merged;
   } catch {
     return structuredClone(DEFAULT_STATE);
   }
@@ -97,6 +101,14 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function setPriorityMode(mode) {
+  if (!['parallel', 'ko', 'en'].includes(mode)) return;
+  state.prefs.priority = mode;
+  if (state.session) state.session.revealed = false;
+  saveState();
+  render();
 }
 
 function speak(text, lang) {
@@ -143,15 +155,14 @@ function applyChrome() {
   });
 }
 
-function renderPriorityStrip() {
-  const mode = state.prefs.priority;
+function renderPriorityStrip(activeMode = state.prefs.priority) {
   const items = [
     ['parallel', '🇰🇷+🇬🇧 Song song'],
     ['ko', '🇰🇷 Ưu tiên Hàn'],
     ['en', '🇬🇧 Ưu tiên Anh']
   ];
   return `<div class="priority-strip">${items.map(([k, label]) =>
-    `<button type="button" class="chip ${mode === k ? 'is-active' : ''}" data-priority="${k}">${label}</button>`
+    `<button type="button" class="chip ${activeMode === k ? 'is-active' : ''}" data-priority="${k}">${label}</button>`
   ).join('')}</div>`;
 }
 
@@ -175,6 +186,7 @@ function renderHome(root) {
   const learned = cards.filter((c) => c.status === 'learned');
   const quizCard = cards[state.stats.answeredQuiz % Math.max(1, cards.length)];
   const options = cards.slice(0, 4).map((c) => c.vi);
+  const mode = state.prefs.priority;
 
   root.innerHTML = `
     <div class="span-full">
@@ -219,8 +231,8 @@ function renderHome(root) {
           <strong>Câu hỏi ôn nhanh</strong>
           <span class="muted">${state.stats.correctQuiz}/${state.stats.answeredQuiz} đúng</span>
         </div>
-        <div style="margin-top:8px;font-size:20px;font-weight:800">${esc(quizCard.ko)}</div>
-        <div class="muted">${esc(quizCard.en)}</div>
+        ${mode !== 'en' ? `<div style="margin-top:8px;font-size:20px;font-weight:800">${esc(quizCard.ko)}</div>` : ''}
+        ${mode !== 'ko' ? `<div class="muted">${esc(quizCard.en)}</div>` : ''}
         <div class="quiz-options">
           ${options.map((opt) => `<button type="button" class="quiz-opt" data-ans="${esc(opt)}">${esc(opt)}</button>`).join('')}
         </div>
@@ -306,7 +318,7 @@ function renderRoadmap(root) {
   root.innerHTML = `
     <div class="span-full stack">
       <h1 class="page-h1">Lộ trình song ngữ</h1>
-      ${renderPriorityStrip()}
+      ${renderPriorityStrip(mode)}
       <div class="filter-row">
         ${tracks.map(([k, label]) => `<button type="button" class="chip ${state.prefs.track === k ? 'is-active' : ''}" data-track="${k}">${label}</button>`).join('')}
       </div>
@@ -344,10 +356,10 @@ function renderRoadmap(root) {
               <button type="button" class="icon-sq" data-del-card="${c.id}">🗑️</button>
             </div>
           </div>
-          <div style="font-size:20px;font-weight:800;margin-top:4px">${esc(c.ko)}</div>
+          ${mode !== 'en' ? `<div style="font-size:20px;font-weight:800;margin-top:4px">${esc(c.ko)}</div>` : ''}
           ${c.formula ? `<div class="formula-pill">${esc(c.formula)}</div>` : ''}
           <div class="muted">${esc(c.vi)}</div>
-          <div class="muted" style="margin-top:4px">“${esc(c.example || c.en)}”</div>
+          ${mode !== 'ko' ? `<div class="muted" style="margin-top:4px">“${esc(c.example || c.en)}”</div>` : ''}
           <div class="row" style="margin-top:10px">
             ${mode !== 'en' ? `<button type="button" class="btn sm" data-speak-ko="${esc(c.ko)}">🔈 Hàn</button>` : ''}
             ${mode !== 'ko' ? `<button type="button" class="btn sm" data-speak-en="${esc(c.en)}">🔈 Anh</button>` : ''}
@@ -396,7 +408,6 @@ function renderDecks(root) {
     </div>
     <div class="stack span-full">
       ${state.decks.map((d) => {
-        const lesson = d.lessons[0];
         const total = d.lessons.reduce((s, l) => s + l.cards.length, 0);
         return `
           <div class="deck-row">
@@ -442,7 +453,7 @@ function renderSettings(root) {
     ${tab === 'frame' ? `
       <div class="card span-full stack">
         <strong>Chế độ ưu tiên</strong>
-        ${renderPriorityStrip()}
+        ${renderPriorityStrip(state.prefs.priority)}
         <label class="muted">Bo góc</label>
         <select id="radiusSel">
           <option value="sharp" ${state.prefs.radius === 'sharp' ? 'selected' : ''}>Gọn (12px)</option>
@@ -544,6 +555,8 @@ function renderSession(root) {
       <button type="button" class="link-btn" id="backSessBtn">← Quay lại</button>
       <div class="muted">${esc(s.title)} · ${s.index + 1}/${s.cards.length}</div>
     </div>
+
+    <div class="span-full">${renderPriorityStrip(mode)}</div>
 
     <div class="card span-full">
       <div class="session-dual">
@@ -753,6 +766,8 @@ function openLessonSheet(deck, lesson) {
     });
     root.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => {
       prio = b.dataset.p;
+      state.prefs.priority = prio;
+      saveState();
       root.querySelectorAll('[data-p]').forEach((x) => x.classList.toggle('is-active', x === b));
     });
     root.querySelectorAll('[data-dir]').forEach((b) => b.onclick = () => {
@@ -766,12 +781,21 @@ function openLessonSheet(deck, lesson) {
       startSession(lesson?.cards || [], `${deck.title} · ${mode}`);
     };
     root.querySelector('#reviewLearnedLessonBtn').onclick = () => {
+      state.prefs.priority = prio;
+      saveState();
       const doneCards = (lesson?.cards || []).filter((c) => c.status === 'learned');
       closeModal();
       startSession(doneCards.length ? doneCards : lesson?.cards || [], 'Ôn lại từ đã thuộc');
     };
   });
 }
+
+document.addEventListener('click', (e) => {
+  const prioBtn = e.target.closest('[data-priority]');
+  if (prioBtn && !prioBtn.closest('.modal-card, .sheet-card')) {
+    setPriorityMode(prioBtn.dataset.priority);
+  }
+});
 
 document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.onclick = () => {
