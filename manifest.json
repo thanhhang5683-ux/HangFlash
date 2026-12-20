@@ -1,10 +1,11 @@
 {
   "name": "HangFlash",
   "short_name": "HangFlash",
-  "start_url": "./",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f7f5",
-  "theme_color": "#4f606c",
+  "background_color": "#f1f0ec",
+  "theme_color": "#e6e4de",
   "icons": [
     {
       "src": "./icon-512.png",
